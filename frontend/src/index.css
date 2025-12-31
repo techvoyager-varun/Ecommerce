@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@import "slick-carousel/slick/slick.css";
+@import "slick-carousel/slick/slick-theme.css";
+
+@theme {
+  --color-primary: #ff4d4f;
+  --color-secondary: #4096ff;
+}
+
+body {
+  @apply bg-gray-50 text-gray-800;
+}
