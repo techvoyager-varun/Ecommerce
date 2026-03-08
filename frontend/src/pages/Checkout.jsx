@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { FaCreditCard, FaPaypal } from 'react-icons/fa';
+import { FaCreditCard, FaPaypal, FaChevronRight, FaCheck, FaLock } from 'react-icons/fa';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 const fetchCart = async () => {
   const { data } = await api.get('/cart');
@@ -30,7 +30,6 @@ const Checkout = () => {
     mutationFn: (orderData) => api.post('/orders', orderData),
     onSuccess: () => {
       toast.success('Order placed successfully!');
-      // Clear cart after order
       api.delete('/cart').then(() => {
         queryClient.invalidateQueries(['cart']);
         navigate('/');
@@ -52,7 +51,6 @@ const Checkout = () => {
       return;
     }
 
-    // Calculate items price using a loop
     let itemsPrice = 0;
     cart.cartItems.forEach(item => {
       itemsPrice += item.price * item.quantity;
@@ -73,11 +71,14 @@ const Checkout = () => {
     });
   };
 
-  if (isLoading) return <div className="text-center py-12">Loading...</div>;
+  if (isLoading) return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="loading-spinner"></div>
+    </div>
+  );
 
   const cartItems = cart?.cartItems || [];
-  
-  // Calculate subtotal using a loop
+
   let subtotal = 0;
   cartItems.forEach(item => {
     subtotal += item.price * item.quantity;
@@ -86,59 +87,99 @@ const Checkout = () => {
   const shipping = subtotal > 50 ? 0 : 10;
   const total = subtotal + shipping;
 
-  return (
-    <div className="container mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold text-gray-800 mb-8 text-center">Checkout</h1>
+  // Steps
+  const steps = [
+    { label: 'Cart', done: true },
+    { label: 'Shipping', done: false, active: true },
+    { label: 'Payment', done: false },
+    { label: 'Confirm', done: false },
+  ];
 
-      <div className="flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto">
-        {/* Billing Details */}
-        <div className="lg:w-2/3">
-          <div className="bg-white p-8 shadow-sm border border-gray-100">
-            <h2 className="text-xl font-bold text-gray-800 mb-6">Shipping Details</h2>
-            <form id="checkout-form" onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="md:col-span-2">
-                <label className="block text-gray-600 text-sm font-semibold mb-2">Address</label>
-                <input 
-                  type="text" 
+  return (
+    <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+      {/* Breadcrumb */}
+      <nav className="flex items-center text-sm text-text-muted mb-6">
+        <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+        <FaChevronRight className="text-[10px] mx-2" />
+        <Link to="/cart" className="hover:text-primary transition-colors">Cart</Link>
+        <FaChevronRight className="text-[10px] mx-2" />
+        <span className="text-text-primary font-medium">Checkout</span>
+      </nav>
+
+      {/* Progress Steps */}
+      <div className="flex items-center justify-center mb-10">
+        {steps.map((step, idx) => (
+          <React.Fragment key={step.label}>
+            <div className="flex items-center">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${step.done ? 'bg-success text-white' : step.active ? 'bg-primary text-white' : 'bg-border text-text-muted'
+                }`}>
+                {step.done ? <FaCheck /> : idx + 1}
+              </div>
+              <span className={`ml-2 text-sm font-medium ${step.active ? 'text-primary' : step.done ? 'text-success' : 'text-text-muted'}`}>
+                {step.label}
+              </span>
+            </div>
+            {idx < steps.length - 1 && (
+              <div className={`w-12 md:w-20 h-0.5 mx-2 ${step.done ? 'bg-success' : 'bg-border'}`}></div>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-6 max-w-6xl mx-auto">
+        {/* Shipping Details */}
+        <div className="flex-1">
+          <div className="bg-white rounded-xl border border-border p-6 md:p-8">
+            <h2 className="text-lg font-bold text-text-primary mb-6">Shipping Details</h2>
+            <form id="checkout-form" onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-text-primary mb-1.5">Street Address</label>
+                <input
+                  type="text"
                   name="address"
                   required
                   value={formData.address}
                   onChange={handleInputChange}
-                  className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary" 
-                  placeholder="House number and street name" 
+                  className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                  placeholder="House number and street name"
                 />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-sm font-medium text-text-primary mb-1.5">City</label>
+                  <input
+                    type="text"
+                    name="city"
+                    required
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                    placeholder="City"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-text-primary mb-1.5">Postcode / ZIP</label>
+                  <input
+                    type="text"
+                    name="postalCode"
+                    required
+                    value={formData.postalCode}
+                    onChange={handleInputChange}
+                    className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                    placeholder="ZIP Code"
+                  />
+                </div>
               </div>
               <div>
-                <label className="block text-gray-600 text-sm font-semibold mb-2">City</label>
-                <input 
-                  type="text" 
-                  name="city"
-                  required
-                  value={formData.city}
-                  onChange={handleInputChange}
-                  className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary" 
-                />
-              </div>
-              <div>
-                <label className="block text-gray-600 text-sm font-semibold mb-2">Postcode / ZIP</label>
-                <input 
-                  type="text" 
-                  name="postalCode"
-                  required
-                  value={formData.postalCode}
-                  onChange={handleInputChange}
-                  className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary" 
-                />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-gray-600 text-sm font-semibold mb-2">Country</label>
-                <input 
-                  type="text" 
+                <label className="block text-sm font-medium text-text-primary mb-1.5">Country</label>
+                <input
+                  type="text"
                   name="country"
                   required
                   value={formData.country}
                   onChange={handleInputChange}
-                  className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary" 
+                  className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                  placeholder="Country"
                 />
               </div>
             </form>
@@ -146,65 +187,87 @@ const Checkout = () => {
         </div>
 
         {/* Order Summary & Payment */}
-        <div className="lg:w-1/3">
-          <div className="bg-white p-8 shadow-sm border border-gray-100 mb-6">
-            <h2 className="text-xl font-bold text-gray-800 mb-6">Your Order</h2>
-            <div className="space-y-4 mb-6 border-b border-gray-100 pb-6">
-                {cartItems.map((item) => (
-                  <div key={item.product} className="flex justify-between text-gray-600">
-                      <span>{item.name} x {item.quantity}</span>
-                      <span>${(item.price * item.quantity).toFixed(2)}</span>
+        <div className="w-full lg:w-[380px] shrink-0">
+          <div className="bg-white rounded-xl border border-border p-6 md:p-8 sticky top-28 space-y-6">
+            <h2 className="text-lg font-bold text-text-primary">Your Order</h2>
+
+            {/* Items */}
+            <div className="space-y-3 max-h-48 overflow-y-auto">
+              {cartItems.map((item) => (
+                <div key={item.product} className="flex items-center justify-between py-2">
+                  <div className="flex items-center space-x-3">
+                    <img src={item.image} alt={item.name} className="w-12 h-12 rounded-lg object-cover border border-border" />
+                    <div>
+                      <p className="text-sm font-medium text-text-primary line-clamp-1">{item.name}</p>
+                      <p className="text-xs text-text-muted">Qty: {item.quantity}</p>
+                    </div>
                   </div>
-                ))}
-            </div>
-            <div className="space-y-2 mb-6">
-                <div className="flex justify-between font-semibold text-gray-700">
-                    <span>Subtotal</span>
-                    <span>${subtotal.toFixed(2)}</span>
+                  <span className="text-sm font-semibold text-text-primary">${(item.price * item.quantity).toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between font-semibold text-gray-700">
-                    <span>Shipping</span>
-                    <span>${shipping.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between font-bold text-xl text-primary pt-4 border-t border-gray-100">
-                    <span>Total</span>
-                    <span>${total.toFixed(2)}</span>
-                </div>
+              ))}
             </div>
 
-            <h3 className="font-bold text-gray-800 mb-4">Payment Method</h3>
-            <div className="space-y-3 mb-6">
-                <label className={`flex items-center p-4 border rounded cursor-pointer transition ${paymentMethod === 'card' ? 'border-primary bg-red-50' : 'border-gray-200'}`}>
-                    <input 
-                        type="radio" 
-                        name="payment" 
-                        value="card" 
-                        checked={paymentMethod === 'card'} 
-                        onChange={() => setPaymentMethod('card')}
-                        className="text-primary focus:ring-primary" 
-                    />
-                    <span className="ml-3 font-semibold text-gray-700 flex items-center"><FaCreditCard className="mr-2"/> Credit Card</span>
-                </label>
-                <label className={`flex items-center p-4 border rounded cursor-pointer transition ${paymentMethod === 'paypal' ? 'border-primary bg-red-50' : 'border-gray-200'}`}>
-                    <input 
-                        type="radio" 
-                        name="payment" 
-                        value="paypal" 
-                        checked={paymentMethod === 'paypal'} 
-                        onChange={() => setPaymentMethod('paypal')}
-                        className="text-primary focus:ring-primary" 
-                    />
-                    <span className="ml-3 font-semibold text-gray-700 flex items-center"><FaPaypal className="mr-2"/> PayPal</span>
-                </label>
+            <div className="border-t border-border pt-4 space-y-2 text-sm">
+              <div className="flex justify-between text-text-secondary">
+                <span>Subtotal</span>
+                <span className="font-medium">${subtotal.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-text-secondary">
+                <span>Shipping</span>
+                <span className={`font-medium ${shipping === 0 ? 'text-success' : ''}`}>
+                  {shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}
+                </span>
+              </div>
+              <div className="border-t border-border pt-3 flex justify-between">
+                <span className="text-lg font-bold text-text-primary">Total</span>
+                <span className="text-lg font-bold text-text-primary">${total.toFixed(2)}</span>
+              </div>
             </div>
 
-            <button 
-              type="submit" 
+            {/* Payment Method */}
+            <div>
+              <h3 className="text-sm font-bold text-text-primary mb-3">Payment Method</h3>
+              <div className="space-y-2">
+                <label className={`flex items-center p-3.5 border rounded-lg cursor-pointer transition-all ${paymentMethod === 'card' ? 'border-primary bg-primary/5 shadow-sm' : 'border-border hover:border-primary/30'}`}>
+                  <input
+                    type="radio"
+                    name="payment"
+                    value="card"
+                    checked={paymentMethod === 'card'}
+                    onChange={() => setPaymentMethod('card')}
+                    className="mr-3"
+                  />
+                  <FaCreditCard className="text-text-muted mr-2" />
+                  <span className="text-sm font-medium text-text-primary">Credit Card</span>
+                </label>
+                <label className={`flex items-center p-3.5 border rounded-lg cursor-pointer transition-all ${paymentMethod === 'paypal' ? 'border-primary bg-primary/5 shadow-sm' : 'border-border hover:border-primary/30'}`}>
+                  <input
+                    type="radio"
+                    name="payment"
+                    value="paypal"
+                    checked={paymentMethod === 'paypal'}
+                    onChange={() => setPaymentMethod('paypal')}
+                    className="mr-3"
+                  />
+                  <FaPaypal className="text-blue-600 mr-2" />
+                  <span className="text-sm font-medium text-text-primary">PayPal</span>
+                </label>
+              </div>
+            </div>
+
+            <button
+              type="submit"
               form="checkout-form"
-              className="w-full bg-primary text-white py-3 rounded font-bold hover:bg-red-600 transition shadow-lg"
+              disabled={createOrderMutation.isPending}
+              className="w-full bg-primary text-white py-3.5 rounded-lg font-bold hover:bg-primary-dark transition-colors shadow-md hover:shadow-lg btn-press flex items-center justify-center space-x-2 disabled:opacity-50"
             >
-                Place Order
+              <FaLock className="text-xs" />
+              <span>{createOrderMutation.isPending ? 'Processing...' : 'Place Order'}</span>
             </button>
+
+            <p className="text-xs text-text-muted text-center">
+              Your payment information is encrypted and secure.
+            </p>
           </div>
         </div>
       </div>

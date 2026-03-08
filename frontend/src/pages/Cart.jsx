@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaTrash, FaArrowLeft } from 'react-icons/fa';
+import { FaTrash, FaArrowLeft, FaChevronRight, FaShieldAlt, FaTruck, FaTag } from 'react-icons/fa';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import toast from 'react-hot-toast';
@@ -54,12 +54,21 @@ const Cart = () => {
     }
   };
 
-  if (isLoading) return <div className="text-center py-12">Loading cart...</div>;
-  if (error) return <div className="text-center py-12 text-red-500">Error loading cart. Please log in.</div>;
+  if (isLoading) return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="loading-spinner"></div>
+    </div>
+  );
+  if (error) return (
+    <div className="text-center py-20">
+      <div className="text-5xl mb-4">🛒</div>
+      <h2 className="text-xl font-bold text-text-primary mb-2">Unable to load cart</h2>
+      <p className="text-text-muted text-sm">Please <Link to="/login" className="text-primary font-semibold hover:underline">sign in</Link> to view your cart.</p>
+    </div>
+  );
 
   const cartItems = cart?.cartItems || [];
 
-  // Calculate subtotal using a simple loop
   let subtotal = 0;
   cartItems.forEach(item => {
     subtotal += item.price * item.quantity;
@@ -67,81 +76,108 @@ const Cart = () => {
 
   const shipping = subtotal > 50 ? 0 : 10;
   const total = subtotal + shipping;
+  const savings = shipping === 0 ? 10 : 0;
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold text-gray-800 mb-8">Shopping Cart</h1>
+    <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+      {/* Breadcrumb */}
+      <nav className="flex items-center text-sm text-text-muted mb-6">
+        <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+        <FaChevronRight className="text-[10px] mx-2" />
+        <span className="text-text-primary font-medium">Shopping Cart</span>
+      </nav>
+
+      <h1 className="text-2xl font-bold text-text-primary mb-6">
+        Shopping Cart {cartItems.length > 0 && <span className="text-text-muted font-normal text-lg">({cartItems.length} item{cartItems.length !== 1 ? 's' : ''})</span>}
+      </h1>
 
       {cartItems.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-gray-600 mb-4">Your cart is empty</p>
-          <Link to="/shop" className="bg-primary text-white px-6 py-2 rounded hover:bg-red-600 transition">
+        <div className="text-center py-20 bg-white rounded-xl border border-border">
+          <div className="text-6xl mb-4">🛒</div>
+          <h2 className="text-xl font-semibold text-text-primary mb-2">Your cart is empty</h2>
+          <p className="text-text-muted text-sm mb-6">Looks like you haven't added anything to your cart yet.</p>
+          <Link to="/shop" className="inline-flex items-center bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors btn-press">
             Start Shopping
           </Link>
         </div>
       ) : (
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-6">
           {/* Cart Items */}
-          <div className="lg:w-2/3">
-            <div className="bg-white shadow-sm border border-gray-100 overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-100">
-                  <tr>
-                    <th className="text-left py-4 px-6 font-semibold text-gray-600">Product</th>
-                    <th className="text-center py-4 px-6 font-semibold text-gray-600">Price</th>
-                    <th className="text-center py-4 px-6 font-semibold text-gray-600">Quantity</th>
-                    <th className="text-center py-4 px-6 font-semibold text-gray-600">Total</th>
-                    <th className="py-4 px-6"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {cartItems.map((item) => (
-                    <tr key={item._id}>
-                      <td className="py-4 px-6">
-                        <div className="flex items-center space-x-4">
-                          <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded" />
-                          <div>
-                            <h3 className="font-semibold text-gray-800">{item.name}</h3>
-                            {item.size && <p className="text-xs text-gray-500">Size: {item.size}</p>}
-                            {item.color && <p className="text-xs text-gray-500">Color: {item.color}</p>}
-                          </div>
+          <div className="flex-1">
+            <div className="bg-white rounded-xl border border-border overflow-hidden">
+              {/* Desktop Table Header */}
+              <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-surface-alt border-b border-border text-xs font-semibold text-text-muted uppercase tracking-wider">
+                <div className="col-span-5">Product</div>
+                <div className="col-span-2 text-center">Price</div>
+                <div className="col-span-2 text-center">Quantity</div>
+                <div className="col-span-2 text-center">Total</div>
+                <div className="col-span-1"></div>
+              </div>
+
+              {/* Cart Items */}
+              <div className="divide-y divide-border">
+                {cartItems.map((item) => (
+                  <div key={item._id} className="grid grid-cols-12 gap-4 items-center px-6 py-5">
+                    {/* Product info */}
+                    <div className="col-span-12 md:col-span-5">
+                      <div className="flex items-center space-x-4">
+                        <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-lg border border-border shrink-0" />
+                        <div>
+                          <Link to={`/product/${item.product}`} className="font-semibold text-text-primary text-sm hover:text-primary transition-colors line-clamp-2">
+                            {item.name}
+                          </Link>
+                          {item.size && <p className="text-xs text-text-muted mt-1">Size: {item.size}</p>}
+                          {item.color && <p className="text-xs text-text-muted">Color: {item.color}</p>}
                         </div>
-                      </td>
-                      <td className="py-4 px-6 text-center text-gray-600">${item.price}</td>
-                      <td className="py-4 px-6 text-center">
-                        <div className="flex items-center justify-center space-x-2">
-                          <button
-                            onClick={() => handleUpdateQuantity(item._id, item.quantity, -1)}
-                            className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:bg-gray-100 transition"
-                          >-</button>
-                          <span className="w-8 text-center font-semibold text-gray-800">{item.quantity}</span>
-                          <button
-                            onClick={() => handleUpdateQuantity(item._id, item.quantity, 1)}
-                            className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:bg-gray-100 transition"
-                          >+</button>
-                        </div>
-                      </td>
-                      <td className="py-4 px-6 text-center font-bold text-primary">${(item.price * item.quantity).toFixed(2)}</td>
-                      <td className="py-4 px-6 text-center">
+                      </div>
+                    </div>
+
+                    {/* Price */}
+                    <div className="col-span-4 md:col-span-2 text-center">
+                      <span className="text-sm font-medium text-text-secondary">${item.price.toFixed(2)}</span>
+                    </div>
+
+                    {/* Quantity */}
+                    <div className="col-span-4 md:col-span-2 flex justify-center">
+                      <div className="flex items-center border border-border rounded-lg overflow-hidden">
                         <button
-                          onClick={() => removeFromCartMutation.mutate(item._id)}
-                          className="text-red-500 hover:text-red-700 transition"
-                        >
-                          <FaTrash />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          onClick={() => handleUpdateQuantity(item._id, item.quantity, -1)}
+                          className="w-8 h-8 flex items-center justify-center hover:bg-surface-alt transition-colors text-text-secondary"
+                        >−</button>
+                        <span className="w-8 text-center text-sm font-semibold text-text-primary">{item.quantity}</span>
+                        <button
+                          onClick={() => handleUpdateQuantity(item._id, item.quantity, 1)}
+                          className="w-8 h-8 flex items-center justify-center hover:bg-surface-alt transition-colors text-text-secondary"
+                        >+</button>
+                      </div>
+                    </div>
+
+                    {/* Total */}
+                    <div className="col-span-3 md:col-span-2 text-center">
+                      <span className="text-sm font-bold text-text-primary">${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+
+                    {/* Remove */}
+                    <div className="col-span-1 text-center">
+                      <button
+                        onClick={() => removeFromCartMutation.mutate(item._id)}
+                        className="text-text-muted hover:text-danger transition-colors p-1.5 hover:bg-red-50 rounded-lg"
+                      >
+                        <FaTrash className="text-xs" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="mt-6 flex justify-between items-center">
-              <Link to="/shop" className="inline-flex items-center text-primary hover:underline">
-                <FaArrowLeft className="mr-2" /> Continue Shopping
+
+            <div className="mt-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+              <Link to="/shop" className="inline-flex items-center text-sm text-accent hover:text-accent-light font-medium transition-colors">
+                <FaArrowLeft className="mr-2 text-xs" /> Continue Shopping
               </Link>
               <button
                 onClick={() => clearCartMutation.mutate()}
-                className="text-red-500 hover:text-red-700 font-semibold"
+                className="text-sm text-danger hover:bg-red-50 px-4 py-2 rounded-lg font-medium transition-colors"
               >
                 Clear Cart
               </button>
@@ -149,26 +185,61 @@ const Cart = () => {
           </div>
 
           {/* Order Summary */}
-          <div className="lg:w-1/3">
-            <div className="bg-white p-6 shadow-sm border border-gray-100">
-              <h2 className="text-xl font-bold text-gray-800 mb-6">Order Summary</h2>
-              <div className="space-y-4 mb-6">
-                <div className="flex justify-between text-gray-600">
-                  <span>Subtotal</span>
-                  <span>${subtotal.toFixed(2)}</span>
+          <div className="w-full lg:w-[340px] shrink-0">
+            <div className="bg-white rounded-xl border border-border p-6 sticky top-28 space-y-5">
+              <h2 className="text-lg font-bold text-text-primary">Order Summary</h2>
+
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between text-text-secondary">
+                  <span>Subtotal ({cartItems.length} items)</span>
+                  <span className="font-medium">${subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-text-secondary">
                   <span>Shipping</span>
-                  <span>${shipping.toFixed(2)}</span>
+                  <span className={`font-medium ${shipping === 0 ? 'text-success' : ''}`}>
+                    {shipping === 0 ? 'FREE' : `$${shipping.toFixed(2)}`}
+                  </span>
                 </div>
-                <div className="border-t border-gray-100 pt-4 flex justify-between font-bold text-lg text-gray-800">
-                  <span>Total</span>
-                  <span className="text-primary">${total.toFixed(2)}</span>
+                {savings > 0 && (
+                  <div className="flex justify-between text-success text-sm">
+                    <span className="flex items-center"><FaTag className="mr-1.5 text-xs" /> You save</span>
+                    <span className="font-medium">$10.00</span>
+                  </div>
+                )}
+                <div className="border-t border-border pt-3 flex justify-between text-text-primary">
+                  <span className="font-bold text-lg">Total</span>
+                  <span className="font-bold text-lg">${total.toFixed(2)}</span>
                 </div>
               </div>
-              <Link to="/checkout" className="block w-full bg-primary text-white text-center py-3 rounded font-semibold hover:bg-red-600 transition shadow-lg">
+
+              {subtotal < 50 && (
+                <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-center">
+                  <p className="text-xs text-text-secondary">
+                    Add <span className="font-bold text-primary">${(50 - subtotal).toFixed(2)}</span> more for <span className="font-bold text-success">FREE shipping</span>
+                  </p>
+                  <div className="mt-2 h-1.5 bg-border rounded-full overflow-hidden">
+                    <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (subtotal / 50) * 100)}%` }}></div>
+                  </div>
+                </div>
+              )}
+
+              <Link
+                to="/checkout"
+                className="block w-full bg-primary text-white text-center py-3.5 rounded-lg font-bold hover:bg-primary-dark transition-colors shadow-md hover:shadow-lg btn-press"
+              >
                 Proceed to Checkout
               </Link>
+
+              <div className="flex items-center justify-center space-x-4 text-text-muted pt-2">
+                <div className="flex items-center space-x-1 text-xs">
+                  <FaShieldAlt className="text-success" />
+                  <span>Secure</span>
+                </div>
+                <div className="flex items-center space-x-1 text-xs">
+                  <FaTruck className="text-primary" />
+                  <span>Fast Delivery</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { FaMapMarkerAlt, FaPhone, FaEnvelope } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaChevronRight, FaClock } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -15,113 +17,131 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // In a real app, you would send this data to a backend
-    alert(`Message sent successfully!\nName: ${formData.name}\nSubject: ${formData.subject}`);
+    toast.success('Message sent successfully! We\'ll get back to you soon.');
     setFormData({ name: '', email: '', subject: '', message: '' });
   };
 
+  const contactInfo = [
+    {
+      icon: FaMapMarkerAlt,
+      title: 'Our Location',
+      lines: ['123 Commerce St', 'Shopping City, SC 12345'],
+    },
+    {
+      icon: FaPhone,
+      title: 'Phone Number',
+      lines: ['+1 (555) 123-4567', '+1 (555) 789-0123'],
+    },
+    {
+      icon: FaEnvelope,
+      title: 'Email Address',
+      lines: ['support@shopverse.com', 'info@shopverse.com'],
+    },
+    {
+      icon: FaClock,
+      title: 'Working Hours',
+      lines: ['Mon - Fri: 9AM - 8PM', 'Sat - Sun: 10AM - 6PM'],
+    },
+  ];
+
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="text-center mb-12">
-        <h1 className="text-3xl font-bold text-gray-800 mb-4">Contact Us</h1>
-        <p className="text-gray-500">We'd love to hear from you. Please fill out the form below or reach out to us directly.</p>
+    <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+      {/* Breadcrumb */}
+      <nav className="flex items-center text-sm text-text-muted mb-6">
+        <Link to="/" className="hover:text-primary transition-colors">Home</Link>
+        <FaChevronRight className="text-[10px] mx-2" />
+        <span className="text-text-primary font-medium">Contact Us</span>
+      </nav>
+
+      <div className="text-center mb-10">
+        <h1 className="text-3xl font-bold text-text-primary mb-3">Get in Touch</h1>
+        <p className="text-text-muted text-sm max-w-lg mx-auto">
+          Have a question or need help? We'd love to hear from you. Reach out and we'll respond as soon as possible.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-        {/* Contact Info */}
-        <div className="space-y-8">
-          <div className="flex items-start space-x-4">
-            <div className="bg-primary/10 p-3 rounded-full text-primary">
-              <FaMapMarkerAlt size={24} />
+      {/* Contact Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        {contactInfo.map((info, idx) => (
+          <div key={idx} className="bg-white rounded-xl border border-border p-5 text-center hover:border-primary/30 hover:shadow-md transition-all duration-300">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
+              <info.icon className="text-primary text-lg" />
             </div>
-            <div>
-              <h3 className="font-bold text-gray-800 mb-1">Our Location</h3>
-              <p className="text-gray-600">123 Commerce St, Shopping City, SC 12345</p>
-            </div>
+            <h3 className="font-semibold text-text-primary text-sm mb-2">{info.title}</h3>
+            {info.lines.map((line, i) => (
+              <p key={i} className="text-xs text-text-muted">{line}</p>
+            ))}
           </div>
-          <div className="flex items-start space-x-4">
-            <div className="bg-primary/10 p-3 rounded-full text-primary">
-              <FaPhone size={24} />
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-800 mb-1">Phone Number</h3>
-              <p className="text-gray-600">+1 (555) 123-4567</p>
-            </div>
-          </div>
-          <div className="flex items-start space-x-4">
-            <div className="bg-primary/10 p-3 rounded-full text-primary">
-              <FaEnvelope size={24} />
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-800 mb-1">Email Address</h3>
-              <p className="text-gray-600">support@shopverse.com</p>
-            </div>
-          </div>
-          
-          <div className="h-64 bg-gray-200 overflow-hidden">
-            {/* Placeholder for Map */}
-            <iframe 
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1422937950147!2d-73.98731968482413!3d40.75889497932681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes%20Square!5e0!3m2!1sen!2sus!4v1622222222222!5m2!1sen!2sus" 
-                width="100%" 
-                height="100%" 
-                style={{border:0}} 
-                allowFullScreen="" 
-                loading="lazy"
-            ></iframe>
-          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Map */}
+        <div className="bg-white rounded-xl border border-border overflow-hidden h-[400px] lg:h-auto">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.1422937950147!2d-73.98731968482413!3d40.75889497932681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25855c6480299%3A0x55194ec5a1ae072e!2sTimes%20Square!5e0!3m2!1sen!2sus!4v1622222222222!5m2!1sen!2sus"
+            width="100%"
+            height="100%"
+            style={{ border: 0, minHeight: '400px' }}
+            allowFullScreen=""
+            loading="lazy"
+          ></iframe>
         </div>
 
         {/* Contact Form */}
-        <div className="bg-white p-8 shadow-sm border border-gray-100">
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-gray-600 text-sm font-semibold mb-2">Name</label>
-              <input 
-                type="text" 
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary" 
-                placeholder="Your Name" 
-                required 
-              />
+        <div className="bg-white rounded-xl border border-border p-6 md:p-8">
+          <h2 className="text-lg font-bold text-text-primary mb-6">Send us a Message</h2>
+          <form className="space-y-5" onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-sm font-medium text-text-primary mb-1.5">Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30"
+                  placeholder="Your Name"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-text-primary mb-1.5">Email</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30"
+                  placeholder="you@example.com"
+                  required
+                />
+              </div>
             </div>
             <div>
-              <label className="block text-gray-600 text-sm font-semibold mb-2">Email</label>
-              <input 
-                type="email" 
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary" 
-                placeholder="Your Email" 
-                required 
-              />
-            </div>
-            <div>
-              <label className="block text-gray-600 text-sm font-semibold mb-2">Subject</label>
-              <input 
-                type="text" 
+              <label className="block text-sm font-medium text-text-primary mb-1.5">Subject</label>
+              <input
+                type="text"
                 name="subject"
                 value={formData.subject}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary" 
-                placeholder="Subject" 
-                required 
+                className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30"
+                placeholder="How can we help?"
+                required
               />
             </div>
             <div>
-              <label className="block text-gray-600 text-sm font-semibold mb-2">Message</label>
-              <textarea 
+              <label className="block text-sm font-medium text-text-primary mb-1.5">Message</label>
+              <textarea
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded px-4 py-2 focus:outline-none focus:border-primary h-32" 
-                placeholder="Your Message" 
+                className="w-full border border-border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 h-32 resize-none"
+                placeholder="Tell us more..."
                 required
               ></textarea>
             </div>
-            <button type="submit" className="w-full bg-primary text-white py-3 rounded font-bold hover:bg-red-600 transition shadow-lg">
+            <button type="submit" className="w-full bg-primary text-white py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors btn-press shadow-md">
               Send Message
             </button>
           </form>
