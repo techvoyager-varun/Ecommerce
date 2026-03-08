@@ -1071,31 +1071,7 @@ Path: `frontend/`
 ## Error handling & validation
 
 - Controllers use try/catch and call `next(error)`; `errorHandler` middleware returns JSON instead of crashing server.
-- `validateVariants` in `productController.js` enforces variant data integrity (no duplicates, required size/color, non-negative price/stock).
-
----
-
-## Known issues and recommended next steps
-
-1. Atomic stock decrement on order placement: implement MongoDB transactions or atomic `findOneAndUpdate` with positional operator updates to decrement the appropriate `variants.$.stock`. This prevents oversell in concurrent order scenarios.
-2. Add server-side tests for cart and order flows (edge cases: concurrent orders, partial variant updates).
-3. Improve UX: disable out-of-stock variants in `ProductDetails.jsx` and show clearer error messages when variant not available.
-
----
-
-## Files I changed for variant & error work
-
-- Backend: `controllers/productController.js`, `controllers/cartController.js`, `models/Product.js`, `models/Cart.js`, `middleware/errorMiddleware.js`, `server.js` (wiring), `middleware/authMiddleware.js` (guards).
-- Frontend: `src/pages/ProductDetails.jsx`, `src/pages/admin/ProductEdit.jsx`, `src/pages/Cart.jsx`, plus multiple UI files where rounded classes were removed.
-
----
-
-## Contact / next actions
-
-- If you'd like, I can implement atomic stock decrements in `backend/controllers/orderController.js` (transaction or positional update) and add a small test; or
-- Expand this detailed explanation to more files not listed above (other components/pages) — tell me which files to add next. Which option do you want me to do?
-
-*Generated: December 26, 2025*
+- `validateVariants` in `productController.js` enforces variant data integrity (no duplicates, required size/color, non-negative price/store
 
 Path: `backend/`
 
@@ -1190,27 +1166,3 @@ Path: `frontend/`
 
 - All controllers use try/catch and call `next(error)`; `errorHandler` middleware returns JSON instead of allowing process exit. This prevents nodemon from terminating on thrown errors.
 - `validateVariants` in `productController.js` ensures variant data integrity (no duplicates, required size/color, non-negative price/stock).
-
----
-
-## Known issues and recommended next steps
-
-1. Atomic stock decrement on order placement: implement MongoDB transactions or atomic `findOneAndUpdate` with positional operator updates to decrement the appropriate `variants.$.stock`. This prevents oversell in concurrent order scenarios.
-2. Add server-side tests for cart and order flows (edge cases: concurrent orders, partial variant updates).
-3. Improve UX: disable out-of-stock variants in `ProductDetails.jsx` and show clearer error messages when variant not available.
-
----
-
-## Files I changed for variant & error work
-
-- Backend: `controllers/productController.js`, `controllers/cartController.js`, `models/Product.js`, `models/Cart.js`, `middleware/errorMiddleware.js`, `server.js` (wiring), `middleware/authMiddleware.js` (guards).
-- Frontend: `src/pages/ProductDetails.jsx`, `src/pages/admin/ProductEdit.jsx`, `src/pages/Cart.jsx`, plus multiple UI files where rounded classes were removed.
-
----
-
-## Contact / next actions
-
-- If you'd like, I can implement atomic stock decrements in `controllers/orderController.js` next, add tests, or refine admin product validation.
-
-
-*Generated: December 26, 2025*
